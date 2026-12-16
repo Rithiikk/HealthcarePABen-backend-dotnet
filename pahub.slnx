@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="PAHub.ApiGateway/PAHub.ApiGateway.csproj" />
+  <Project Path="PAHub.Application/PAHub.Application.csproj" />
+  <Project Path="PAHub.Domain/PAHub.Domain.csproj" />
+  <Project Path="PAHub.Infrastructure/PAHub.Infrastructure.csproj" />
+  <Project Path="pahub/pahub.csproj" />
+</Solution>

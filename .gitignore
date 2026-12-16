@@ -1,0 +1,23 @@
+
+# Visual Studio
+.vs/
+**/.vs/
+
+# Build files
+bin/
+obj/
+
+# User-specific files
+*.user
+*.suo
+
+# Logs
+*.log
+
+# Node
+node_modules/
+dist/
+
+# Environment files
+.env
+.env.*
