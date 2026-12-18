@@ -11,21 +11,11 @@ using PAHub.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// --------------------------------------------------
-// 1. Controllers
-// --------------------------------------------------
-
 builder.Services.AddControllers();
 
-// --------------------------------------------------
-// 2. Infrastructure (Database, Repositories, Services)
-// --------------------------------------------------
 
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// --------------------------------------------------
-// 3. CORS Configuration
-// --------------------------------------------------
 
 builder.Services.AddCors(options =>
 {
@@ -38,9 +28,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-// --------------------------------------------------
-// 4. JWT Configuration
-// --------------------------------------------------
 
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
@@ -57,9 +44,6 @@ var key = new SymmetricSecurityKey(
     Encoding.UTF8.GetBytes(jwtKey)
 );
 
-// --------------------------------------------------
-// 5. Authentication
-// --------------------------------------------------
 
 builder.Services
     .AddAuthentication(options =>
@@ -123,21 +107,10 @@ builder.Services
         };
     });
 
-// --------------------------------------------------
-// 6. Authorization
-// --------------------------------------------------
 
 builder.Services.AddAuthorization();
 
-// --------------------------------------------------
-// 7. Build Application
-// --------------------------------------------------
-
 var app = builder.Build();
-
-// --------------------------------------------------
-// 8. Middleware Pipeline
-// --------------------------------------------------
 
 if (app.Environment.IsDevelopment())
 {
@@ -155,14 +128,8 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-// --------------------------------------------------
-// 9. Map Controllers
-// --------------------------------------------------
 
 app.MapControllers();
 
-// --------------------------------------------------
-// 10. Run Application
-// --------------------------------------------------
 
 app.Run();
