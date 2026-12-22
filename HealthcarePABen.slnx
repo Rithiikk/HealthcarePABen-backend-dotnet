@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="HealthcarePABen/HealthcarePABen.csproj" />
+  <Project Path="HealthcarePABen.Application/HealthcarePABen.Application.csproj" />
+  <Project Path="HealthcarePABen.Domain/HealthcarePABen.Domain.csproj" />
+  <Project Path="HealthcarePABen.Infrastructure/HealthcarePABen.Infrastructure.csproj" />
+</Solution>
