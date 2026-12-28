@@ -3,13 +3,19 @@ namespace PAHub.Domain.Entities;
 
 public class AdminUser
 {
-    public int Id { get; set; }
+    public int AdminId { get; set; }
+
+    public string LoginId { get; set; } = string.Empty;
+
+    public string MemberId { get; set; } = string.Empty;
 
     public string Username { get; set; } = string.Empty;
 
     public string Email { get; set; } = string.Empty;
 
     public string PasswordHash { get; set; } = string.Empty;
+
+    public string? Role { get; set; }
 
     public bool IsActive { get; set; } = true;
 
@@ -28,16 +34,6 @@ public class AdminUser
 
     public DateTime? OtpExpiry { get; set; }
 
-    // OTP resend limit
-    public int OtpRequestCount { get; set; } = 0;
-
-    public DateTime? OtpBlockedUntil { get; set; }
-
-    // OTP verification limit
-    public int OtpFailedAttempts { get; set; } = 0;
-
-    public bool OtpVerificationBlocked { get; set; } = false;
-
     // Password reset details
     public string? ResetTokenHash { get; set; }
 
@@ -48,4 +44,14 @@ public class AdminUser
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
+
+    // OTP resend limit
+    public int OtpRequestCount { get; set; } = 0;
+
+    public DateTime? OtpBlockedUntil { get; set; }
+
+    // OTP verification limit
+    public int OtpFailedAttempts { get; set; } = 0;
+
+    public bool OtpVerificationBlocked { get; set; } = false;
 }

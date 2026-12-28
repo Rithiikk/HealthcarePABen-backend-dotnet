@@ -1,4 +1,6 @@
-﻿using MailKit;
+﻿
+using System.Diagnostics;
+using MailKit;
 using MailKit.Security;
 using Microsoft.Extensions.Configuration;
 using MimeKit;
@@ -18,6 +20,7 @@ public class EmailService : IEmailService
 
     public async Task SendOtpAsync(string email, string otp)
     {
+        var stopwatch = Stopwatch.StartNew();
         var settings = _configuration.GetSection("EmailSettings");
 
         var smtpServer = settings["Host"]
@@ -34,11 +37,11 @@ public class EmailService : IEmailService
         var fromEmail = settings["SenderEmail"]
             ?? throw new InvalidOperationException("Sender email is missing.");
 
+        // Prepare email before connecting to SMTP.
         var message = new MimeMessage();
 
         message.From.Add(new MailboxAddress("PAHub Admin", fromEmail));
         message.To.Add(MailboxAddress.Parse(email));
-
         message.Subject = "PAHub - Password Reset OTP";
 
         message.Body = new BodyBuilder
@@ -58,22 +61,31 @@ public class EmailService : IEmailService
 
         try
         {
-            Console.WriteLine("Connecting to Microsoft SMTP...");
-
+            // Connect
             await client.ConnectAsync(
                 smtpServer,
                 port,
                 SecureSocketOptions.StartTls);
 
-            Console.WriteLine("SMTP connected.");
+            Console.WriteLine(
+                $"SMTP connection completed: {stopwatch.ElapsedMilliseconds} ms");
 
+            // Authenticate
             await client.AuthenticateAsync(username, password);
 
-            Console.WriteLine("SMTP authentication successful.");
+            Console.WriteLine(
+                $"SMTP authentication completed: {stopwatch.ElapsedMilliseconds} ms");
 
+            // Send email
             await client.SendAsync(message);
 
-            Console.WriteLine("OTP email sent successfully.");
+            Console.WriteLine(
+                $"OTP email accepted by SMTP: {stopwatch.ElapsedMilliseconds} ms");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"OTP email sending failed: {ex.Message}");
+            throw;
         }
         finally
         {
@@ -81,6 +93,11 @@ public class EmailService : IEmailService
             {
                 await client.DisconnectAsync(true);
             }
+
+            stopwatch.Stop();
+
+            Console.WriteLine(
+                $"Total email operation time: {stopwatch.ElapsedMilliseconds} ms");
         }
     }
 }

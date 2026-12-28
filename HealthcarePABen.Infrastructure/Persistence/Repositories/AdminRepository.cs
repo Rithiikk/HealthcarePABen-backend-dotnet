@@ -15,20 +15,21 @@ public class AdminRepository : IAdminRepository
         _context = context;
     }
 
-    public async Task<AdminUser?> GetByUsernameAsync(string username)
+    // Get admin by LoginId
+    public async Task<AdminUser?> GetByLoginIdAsync(string loginId)
     {
         return await _context.AdminUsers
-            .FirstOrDefaultAsync(x =>
-                x.Username == username ||
-                x.Email == username);
+            .FirstOrDefaultAsync(x => x.LoginId == loginId);
     }
 
+    // Get admin by Email
     public async Task<AdminUser?> GetByEmailAsync(string email)
     {
         return await _context.AdminUsers
             .FirstOrDefaultAsync(x => x.Email == email);
     }
 
+    // Get admin by Refresh Token Hash
     public async Task<AdminUser?> GetByRefreshTokenHashAsync(
         string tokenHash)
     {
@@ -37,12 +38,14 @@ public class AdminRepository : IAdminRepository
                 x.RefreshTokenHash == tokenHash);
     }
 
-    public async Task<AdminUser?> GetByIdAsync(int id)
+    // Get admin by AdminId
+    public async Task<AdminUser?> GetByIdAsync(int adminId)
     {
         return await _context.AdminUsers
-            .FirstOrDefaultAsync(x => x.Id == id);
+            .FirstOrDefaultAsync(x => x.AdminId == adminId);
     }
 
+    // Update admin details
     public async Task UpdateAsync(AdminUser admin)
     {
         _context.AdminUsers.Update(admin);

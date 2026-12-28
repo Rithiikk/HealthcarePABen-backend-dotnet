@@ -1,4 +1,5 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+﻿
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -25,8 +26,7 @@ public class JwtService : IJwtService
         var jwt = _configuration.GetSection("Jwt");
 
         var key = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(
-                jwt["Key"]!));
+            Encoding.UTF8.GetBytes(jwt["Key"]!));
 
         var credentials = new SigningCredentials(
             key,
@@ -36,7 +36,7 @@ public class JwtService : IJwtService
         {
             new Claim(
                 ClaimTypes.NameIdentifier,
-                admin.Id.ToString()),
+                admin.AdminId.ToString()),
 
             new Claim(
                 ClaimTypes.Name,
@@ -45,6 +45,18 @@ public class JwtService : IJwtService
             new Claim(
                 ClaimTypes.Email,
                 admin.Email),
+
+            new Claim(
+                "LoginId",
+                admin.LoginId),
+
+            new Claim(
+                "MemberId",
+                admin.MemberId),
+
+            new Claim(
+                ClaimTypes.Role,
+                admin.Role ?? "Admin"),
 
             new Claim(
                 "token_version",

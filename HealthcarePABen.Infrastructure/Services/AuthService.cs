@@ -38,19 +38,20 @@ public class AuthService : IAuthService
     // 1. ADMIN LOGIN
     // ==========================================
 
+
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
-        if (string.IsNullOrWhiteSpace(request.Username) ||
+        if (string.IsNullOrWhiteSpace(request.LoginId) ||
             string.IsNullOrWhiteSpace(request.Password))
         {
-            return Failure("Username and password are required.");
+            return Failure("Login ID and password are required.");
         }
 
         var admin = await _adminRepository
-            .GetByUsernameAsync(request.Username.Trim());
+            .GetByLoginIdAsync(request.LoginId.Trim());
 
         if (admin == null)
-            return Failure("Invalid username or password.");
+            return Failure("Invalid Login ID or password.");
 
         if (!admin.IsActive)
             return Failure("Your account is inactive.");
@@ -104,7 +105,7 @@ public class AuthService : IAuthService
 
             await _adminRepository.UpdateAsync(admin);
 
-            return Failure("Invalid username or password.");
+            return Failure("Invalid Login ID or password.");
         }
 
         admin.FailedLoginAttempts = 0;

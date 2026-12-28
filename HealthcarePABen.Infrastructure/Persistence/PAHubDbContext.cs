@@ -23,15 +23,34 @@ public class PAHubDbContext : DbContext
             // Map C# AdminUser entity to SQL Server dbo.Admin
             entity.ToTable("Admin", "dbo");
 
-            entity.HasKey(x => x.Id);
+            // Primary Key
+            entity.HasKey(x => x.AdminId);
 
-            entity.Property(x => x.Id)
+            entity.Property(x => x.AdminId)
                 .ValueGeneratedOnAdd();
 
+            // Login ID
+            entity.Property(x => x.LoginId)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.HasIndex(x => x.LoginId)
+                .IsUnique();
+
+            // Member ID
+            entity.Property(x => x.MemberId)
+                .HasMaxLength(100)
+                .IsRequired();
+
+            entity.HasIndex(x => x.MemberId)
+                .IsUnique();
+
+            // Username
             entity.Property(x => x.Username)
                 .HasMaxLength(100)
                 .IsRequired();
 
+            // Email
             entity.Property(x => x.Email)
                 .HasMaxLength(150)
                 .IsRequired();
@@ -39,15 +58,24 @@ public class PAHubDbContext : DbContext
             entity.HasIndex(x => x.Email)
                 .IsUnique();
 
+            // Password
             entity.Property(x => x.PasswordHash)
                 .HasMaxLength(500)
                 .IsRequired();
 
+            // Role
+            entity.Property(x => x.Role)
+                .HasMaxLength(50);
+
+            // Account status
             entity.Property(x => x.IsActive)
                 .IsRequired();
 
+            // Login security
             entity.Property(x => x.FailedLoginAttempts)
                 .IsRequired();
+
+            entity.Property(x => x.LockoutUntil);
 
             entity.Property(x => x.AccessTokenVersion)
                 .IsRequired();
@@ -58,7 +86,7 @@ public class PAHubDbContext : DbContext
 
             entity.Property(x => x.RefreshTokenExpiry);
 
-            // OTP
+            // OTP details
             entity.Property(x => x.OtpHash)
                 .HasMaxLength(500);
 
@@ -87,8 +115,6 @@ public class PAHubDbContext : DbContext
             entity.Property(x => x.ResetTokenExpiry);
 
             // Timestamps
-            entity.Property(x => x.LockoutUntil);
-
             entity.Property(x => x.LastLoginAt);
 
             entity.Property(x => x.CreatedAt)
