@@ -20,7 +20,8 @@ public class PAHubDbContext : DbContext
 
         modelBuilder.Entity<AdminUser>(entity =>
         {
-            entity.ToTable("AdminUsers");
+            // Map C# AdminUser entity to SQL Server dbo.Admin
+            entity.ToTable("Admin", "dbo");
 
             entity.HasKey(x => x.Id);
 
