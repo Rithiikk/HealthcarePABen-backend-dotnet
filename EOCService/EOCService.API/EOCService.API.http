@@ -1,0 +1,11 @@
+@EOCService.API_HostAddress = http://localhost:5136
+
+GET {{EOCService.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{EOCService.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
