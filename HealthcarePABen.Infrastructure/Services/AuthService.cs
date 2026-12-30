@@ -38,7 +38,6 @@ public class AuthService : IAuthService
     // 1. ADMIN LOGIN
     // ==========================================
 
-
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.LoginId) ||
@@ -123,6 +122,7 @@ public class AuthService : IAuthService
         admin.RefreshTokenExpiry =
             now.AddDays(7);
 
+        // Update last login date and time
         admin.LastLoginAt = now;
         admin.UpdatedAt = now;
 
@@ -134,7 +134,12 @@ public class AuthService : IAuthService
             Message = "Login successful.",
             AccessToken = accessToken,
             RefreshToken = refreshToken,
-            AccessTokenExpiry = _jwtService.GetAccessTokenExpiry()
+            AccessTokenExpiry = _jwtService.GetAccessTokenExpiry(),
+
+            // Return admin details to Angular
+            Username = admin.Username,
+            Role = admin.Role,
+            LastLoginAt = admin.LastLoginAt
         };
     }
 

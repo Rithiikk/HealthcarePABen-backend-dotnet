@@ -39,6 +39,7 @@ public class AdminUser
 
     public DateTime? ResetTokenExpiry { get; set; }
 
+    // Last login details
     public DateTime? LastLoginAt { get; set; }
 
     public DateTime CreatedAt { get; set; }

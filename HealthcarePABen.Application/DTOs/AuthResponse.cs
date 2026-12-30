@@ -14,4 +14,11 @@ public class AuthResponse
     public DateTime? AccessTokenExpiry { get; set; }
 
     public string? ResetToken { get; set; }
+
+    // Admin details
+    public string? Username { get; set; }
+
+    public string? Role { get; set; }
+
+    public DateTime? LastLoginAt { get; set; }
 }

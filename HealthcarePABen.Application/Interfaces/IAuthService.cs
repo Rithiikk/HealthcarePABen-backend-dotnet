@@ -1,4 +1,5 @@
-﻿using PAHub.Application.DTOs;
+﻿
+using PAHub.Application.DTOs;
 
 namespace PAHub.Application.Interfaces;
 
