@@ -1,0 +1,207 @@
+USE HealthcarePABen;
+GO
+
+-- 1. Search by EOC Number
+CREATE OR ALTER PROCEDURE dbo.sp_SearchEocByNumber
+    @EocNumber NVARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        E.EocNumber,
+        CONCAT(P.FirstName, ' ', P.LastName) AS PatientName,
+        P.Dob,
+        P.MemberId,
+        P.MobileNumber AS Phone,
+        H.DrugName AS DrugServiceName,
+        H.Product AS ProductName,
+        CAST(NULL AS NVARCHAR(100)) AS Outcome,
+        CAST(NULL AS NVARCHAR(500)) AS OutcomePath,
+        CAST(NULL AS NVARCHAR(200)) AS LegalEntity,
+        CAST(NULL AS NVARCHAR(200)) AS CurrentEvent,
+        CAST(NULL AS NVARCHAR(500)) AS AbortReason,
+        I.Client,
+        I.GroupNumber AS [Group],
+        I.ClientPlan AS [Plan],
+        E.EocSource,
+        CAST(NULL AS NVARCHAR(100)) AS AppSource,
+        CAST(NULL AS DATETIME2) AS AuthorizationStartDate,
+        CAST(NULL AS DATETIME2) AS AuthorizationEndDate,
+        E.DateOfService AS EventStartDate,
+        E.EndDateOfService AS EventEndDate,
+        E.CreatedAt AS RequestDate,
+        CONCAT(PR.FirstName, ' ', PR.LastName) AS Prescriber,
+        PR.Npi,
+        E.Urgency,
+        CAST(NULL AS NVARCHAR(100)) AS ExternalAuthId,
+        CAST(NULL AS NVARCHAR(200)) AS HeldBy,
+        E.BenefitType
+    FROM dbo.Eoc E
+    LEFT JOIN dbo.Patient P ON E.MemberId = P.MemberId
+    LEFT JOIN dbo.Insurance I ON P.MemberId = I.MemberId
+    LEFT JOIN dbo.Hcs H ON E.HcsId = H.HcsId
+    LEFT JOIN dbo.Prescriber PR ON E.PrescriberId = PR.PrescriberId
+    WHERE E.EocNumber = @EocNumber
+    ORDER BY E.CreatedAt DESC;
+END;
+GO
+
+-- 2. Search by Patient
+CREATE OR ALTER PROCEDURE dbo.sp_SearchEocByPatient
+    @MemberId NVARCHAR(100) = NULL,
+    @MbiHicn NVARCHAR(100) = NULL,
+    @Dob DATE = NULL,
+    @LastName NVARCHAR(100) = NULL,
+    @FirstName NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        E.EocNumber AS EocId,
+        CONCAT(P.FirstName, ' ', P.LastName) AS PatientName,
+        P.Dob,
+        P.MemberId,
+        H.DrugName AS DrugServiceName,
+        H.Product AS ProductName,
+        CONCAT(PR.FirstName, ' ', PR.LastName) AS PrescriberName,
+        E.CreatedAt AS StartDate,
+        E.EndDateOfService AS EndDate,
+        I.MbiHicn,
+        I.Client,
+        I.PlanCode,
+        I.EligibilityStatus
+    FROM dbo.Eoc E
+    LEFT JOIN dbo.Patient P ON E.MemberId = P.MemberId
+    LEFT JOIN dbo.Insurance I ON P.MemberId = I.MemberId
+    LEFT JOIN dbo.Hcs H ON E.HcsId = H.HcsId
+    LEFT JOIN dbo.Prescriber PR ON E.PrescriberId = PR.PrescriberId
+    WHERE
+        (@MemberId IS NOT NULL AND P.MemberId = @MemberId)
+        OR (@MbiHicn IS NOT NULL AND I.MbiHicn = @MbiHicn)
+        OR (@Dob IS NOT NULL AND @LastName IS NOT NULL
+            AND P.Dob = @Dob AND P.LastName = @LastName)
+        OR (@FirstName IS NOT NULL AND @LastName IS NOT NULL
+            AND P.FirstName = @FirstName AND P.LastName = @LastName)
+    ORDER BY E.CreatedAt DESC;
+END;
+GO
+
+-- 3. Search by Client
+CREATE OR ALTER PROCEDURE dbo.sp_SearchEocByClient
+    @Client NVARCHAR(200) = NULL,
+    @GroupNumber NVARCHAR(100) = NULL,
+    @PlanCode NVARCHAR(100) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        E.EocNumber AS EocId,
+        CONCAT(P.FirstName, ' ', P.LastName) AS PatientName,
+        P.Dob,
+        P.MemberId,
+        H.DrugName AS DrugServiceName,
+        H.Product AS ProductName,
+        CONCAT(PR.FirstName, ' ', PR.LastName) AS PrescriberName,
+        E.CreatedAt AS StartDate,
+        E.EndDateOfService AS EndDate,
+        CAST(NULL AS NVARCHAR(100)) AS EventType,
+        CAST(NULL AS NVARCHAR(500)) AS AbortReason,
+        CAST(NULL AS NVARCHAR(100)) AS Outcome,
+        CAST(NULL AS NVARCHAR(500)) AS OutcomePath,
+        I.MbiHicn,
+        I.Client,
+        I.GroupNumber,
+        I.PlanCode,
+        I.PlanType,
+        I.EligibilityStatus,
+        I.EligibilityEffectiveDate,
+        I.EligibilityStartDate,
+        I.EligibilityEndDate,
+        I.Source
+    FROM dbo.Eoc E
+    LEFT JOIN dbo.Patient P ON E.MemberId = P.MemberId
+    LEFT JOIN dbo.Insurance I ON P.MemberId = I.MemberId
+    LEFT JOIN dbo.Hcs H ON E.HcsId = H.HcsId
+    LEFT JOIN dbo.Prescriber PR ON E.PrescriberId = PR.PrescriberId
+    WHERE
+        (@Client IS NULL OR I.Client = @Client)
+        AND (@GroupNumber IS NULL OR I.GroupNumber = @GroupNumber)
+        AND (@PlanCode IS NULL OR I.PlanCode = @PlanCode)
+    ORDER BY E.CreatedAt DESC;
+END;
+GO
+
+-- 4. Search by Prescriber
+CREATE OR ALTER PROCEDURE dbo.sp_SearchEocByPrescriber
+    @Dea NVARCHAR(100) = NULL,
+    @Npi NVARCHAR(100) = NULL,
+    @FirstName NVARCHAR(100) = NULL,
+    @LastName NVARCHAR(100) = NULL,
+    @Gender NVARCHAR(50) = NULL,
+    @Tin NVARCHAR(100) = NULL,
+    @Address NVARCHAR(250) = NULL,
+    @City NVARCHAR(100) = NULL,
+    @State NVARCHAR(100) = NULL,
+    @ZipCode NVARCHAR(20) = NULL,
+    @PhoneNumber NVARCHAR(50) = NULL,
+    @FaxNumber NVARCHAR(50) = NULL,
+    @StartDateFrom DATETIME2 = NULL,
+    @StartDateTo DATETIME2 = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        PR.PrescriberId,
+        PR.Dea AS DeaNumber,
+        PR.Npi AS NpiNumber,
+        CAST(NULL AS NVARCHAR(100)) AS StateLicenseId,
+        PR.FirstName,
+        PR.LastName,
+        PR.Gender,
+        PR.Tin,
+        PR.Address,
+        PR.City,
+        PR.State,
+        PR.ZipCode,
+        PR.PhoneNumber,
+        PR.FaxNumber,
+        E.CreatedAt AS StartDate
+    FROM dbo.Prescriber PR
+    LEFT JOIN dbo.Eoc E ON PR.PrescriberId = E.PrescriberId
+    WHERE
+        (@Dea IS NULL OR PR.Dea = @Dea)
+        AND (@Npi IS NULL OR PR.Npi = @Npi)
+        AND (@FirstName IS NULL OR PR.FirstName = @FirstName)
+        AND (@LastName IS NULL OR PR.LastName = @LastName)
+        AND (@Gender IS NULL OR PR.Gender = @Gender)
+        AND (@Tin IS NULL OR PR.Tin = @Tin)
+        AND (@Address IS NULL OR PR.Address = @Address)
+        AND (@City IS NULL OR PR.City = @City)
+        AND (@State IS NULL OR PR.State = @State)
+        AND (@ZipCode IS NULL OR PR.ZipCode = @ZipCode)
+        AND (@PhoneNumber IS NULL OR PR.PhoneNumber = @PhoneNumber)
+        AND (@FaxNumber IS NULL OR PR.FaxNumber = @FaxNumber)
+        AND (@StartDateFrom IS NULL OR E.CreatedAt >= @StartDateFrom)
+        AND (@StartDateTo IS NULL OR E.CreatedAt < DATEADD(DAY, 1, CONVERT(DATE, @StartDateTo)))
+    ORDER BY E.CreatedAt DESC;
+END;
+GO
+
+-- Verify stored procedures
+SELECT
+    name AS StoredProcedureName,
+    create_date AS CreatedDate,
+    modify_date AS ModifiedDate
+FROM sys.procedures
+WHERE name IN (
+    'sp_SearchEocByNumber',
+    'sp_SearchEocByPatient',
+    'sp_SearchEocByClient',
+    'sp_SearchEocByPrescriber'
+)
+ORDER BY name;
+GO
