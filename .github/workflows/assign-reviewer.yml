@@ -1,0 +1,44 @@
+name: Assign reviewer (round robin)
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request the next reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          RUN: ${{ github.run_number }}
+        run: |
+          # Seven members in alphabetical order
+          members=(
+            Anandha-Kannan-Zuci
+            bharathzuci
+            jana-zuci
+            pradeepZuci
+            Rithiikk
+            Sudarsan-zuci
+            Yuvasri-Zuci
+          )
+
+          i=$(( (RUN - 1) % ${#members[@]} ))
+          reviewer=${members[$i]}
+
+          # A PR author cannot review their own PR, so take the next person
+          if [ "${reviewer,,}" = "${AUTHOR,,}" ]; then
+            reviewer=${members[$(( (i + 1) % ${#members[@]} ))]}
+          fi
+
+          echo "Assigning reviewer: $reviewer"
+
+          gh api "repos/$REPO/pulls/$PR/requested_reviewers" \
+            -f "reviewers[]=$reviewer"
