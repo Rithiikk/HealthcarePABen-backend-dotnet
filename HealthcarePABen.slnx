@@ -1,5 +1,11 @@
 <Solution>
   <Project Path="HealthcarePABen/HealthcarePABen.csproj" />
+  <Folder Name="/PatientService/">
+    <Project Path="PatientService/PatientService.API/PatientService.API.csproj" />
+    <Project Path="PatientService/PatientService.Application/PatientService.Application.csproj" />
+    <Project Path="PatientService/PatientService.Domain/PatientService.Domain.csproj" />
+    <Project Path="PatientService/PatientService.Infrastructure/PatientService.Infrastructure.csproj" />
+  </Folder>
   <Project Path="HealthcarePABen.Application/HealthcarePABen.Application.csproj" />
   <Project Path="HealthcarePABen.Domain/HealthcarePABen.Domain.csproj" />
   <Project Path="HealthcarePABen.Infrastructure/HealthcarePABen.Infrastructure.csproj" />
