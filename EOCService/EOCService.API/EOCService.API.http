@@ -1,11 +1,30 @@
-@EOCService.API_HostAddress = http://localhost:5136
+@host = http://localhost:8080
+@EocId = 1
+@PatientId = 2
+@HcsId = HCS1001
+@PharmacyId = PHM1001
+@PrescriberId = PRS1001
 
-GET {{EOCService.API_HostAddress}}/openapi/v1.json
+### OpenAPI
+GET {{host}}/openapi/v1.json
 Accept: application/json
 
-###
-
-GET {{EOCService.API_HostAddress}}/weatherforecast/
+### EOC
+GET {{host}}/api/status-bar/eoc/{{EocId}}
 Accept: application/json
 
-###
+### Patient
+GET {{host}}/api/status-bar/patient/{{PatientId}}
+Accept: application/json
+
+### HCS
+GET {{host}}/api/status-bar/hcs/{{HcsId}}
+Accept: application/json
+
+### Pharmacy
+GET {{host}}/api/status-bar/pharmacy/{{PharmacyId}}
+Accept: application/json
+
+### Prescriber
+GET {{host}}/api/status-bar/prescriber/{{PrescriberId}}
+Accept: application/json

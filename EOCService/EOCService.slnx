@@ -3,4 +3,5 @@
   <Project Path="EOCService.Application/EOCService.Application.csproj" />
   <Project Path="EOCService.Domain/EOCService.Domain.csproj" />
   <Project Path="EOCService.Infrastructure/EOCService.Infrastructure.csproj" />
+  <Project Path="EOCService.Tests/EOCService.Tests.csproj" />
 </Solution>
