@@ -1,6 +1,0 @@
-@HealthcareService.API_HostAddress = http://localhost:5270
-
-GET {{HealthcareService.API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
